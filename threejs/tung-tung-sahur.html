@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tung Tung Tung Sahur — Three.js &amp; Blender Viewer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <style>
+    :root {
+      --bg: #08090c;
+      --surface: #0e1015;
+      --border: rgba(236, 240, 248, 0.1);
+      --text: #f0f2f7;
+      --muted: #8f98ab;
+      --accent: #9b6dff;
+      --warm: #c4a6ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Manrope', -apple-system, sans-serif;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .topbar {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .card {
+      pointer-events: auto;
+      background: rgba(14, 16, 21, 0.84);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .btn:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+    .btn.is-active {
+      color: var(--text);
+      background: rgba(79, 143, 247, 0.16);
+      border-color: rgba(79, 143, 247, 0.45);
+    }
+    .hud-bottom {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    input[type="range"] {
+      accent-color: var(--accent);
+      width: 100px;
+    }
+    a.back {
+      color: var(--text);
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      opacity: 0.8;
+    }
+    a.back:hover { opacity: 1; color: var(--warm); }
+    #statusMsg {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--warm);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div class="topbar">
+    <div class="card">
+      <a class="back" href="../index.html">← site</a>
+      <div>
+        <div class="title">Tung Tung Tung Sahur — 3D Studio</div>
+        <div class="sub">Drag to orbit · Scroll to zoom · Compare Three.js &amp; Blender GLB</div>
+      </div>
+    </div>
+
+    <div class="card" role="group" aria-label="Engine mode">
+      <button class="btn is-active" data-mode="three">Three.js Procedural</button>
+      <button class="btn" data-mode="blender">Blender .GLB</button>
+      <button class="btn" data-mode="pause">Pause</button>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="card">
+      <div class="slider-wrap">
+        <span>Speed</span>
+        <input id="speed" type="range" min="0.2" max="2.5" step="0.05" value="1" />
+        <span id="speedVal">1.00x</span>
+      </div>
+      <span id="beatLabel" class="sub" style="color: #ffc682;">IDLE</span>
+    </div>
+    <div class="card">
+      <span id="statusMsg">Mode: Three.js procedural (60 fps)</span>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("c");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x08090c, 1);
+    renderer.shadowMap.enabled = true;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x08090c, 0.08);
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0.9, 1.85, 5.4);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1.35, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.update();
+
+    // Lighting: warm pos-ronda lamp key + electric violet rim (#9b6dff)
+    scene.add(new THREE.AmbientLight(0x281e3f, 1.25));
+    scene.add(new THREE.HemisphereLight(0xc8abff, 0x24162c, 0.8));
+
+    const key = new THREE.DirectionalLight(0xffcfa0, 1.8);
+    key.position.set(-4, 5.5, 5.2);
+    key.castShadow = true;
+    scene.add(key);
+
+    const rim = new THREE.DirectionalLight(0xa875ff, 2.0);
+    rim.position.set(5, 3.2, -3.5);
+    scene.add(rim);
+
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(6, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0b0d12, roughness: 0.92, metalness: 0.05 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(10, 20, 0x1e2536, 0x141925);
+    grid.position.y = 0.002;
+    scene.add(grid);
+
+    // Procedural wood grain texture
+    function makeWoodTexture(baseHex, grainHex, darkHex, seed) {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 512;
+      const g = c.getContext("2d");
+      g.fillStyle = baseHex;
+      g.fillRect(0, 0, c.width, c.height);
+      let s = seed;
+      const rand = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+      for (let i = 0; i < 160; i++) {
+        const x = rand() * c.width;
+        g.strokeStyle = rand() > 0.35 ? grainHex : darkHex;
+        g.globalAlpha = 0.08 + rand() * 0.22;
+        g.lineWidth = 1 + rand() * 3.5;
+        g.beginPath();
+        g.moveTo(x, 0);
+        for (let y = 0; y <= c.height; y += 32) {
+          g.lineTo(x + Math.sin(y * 0.02 + i * 0.7) * 3.5, y);
+        }
+        g.stroke();
+      }
+      g.globalAlpha = 0.24;
+      for (let k = 0; k < 3; k++) {
+        const kx = 32 + rand() * (c.width - 64);
+        const ky = 60 + rand() * (c.height - 120);
+        const grad = g.createRadialGradient(kx, ky, 2, kx, ky, 24);
+        grad.addColorStop(0, darkHex);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = grad;
+        g.beginPath();
+        g.ellipse(kx, ky, 12, 26, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    const woodMat = new THREE.MeshStandardMaterial({ map: makeWoodTexture("#a86228", "#c98541", "#4b240b", 42), roughness: 0.54 });
+    const batMat = new THREE.MeshStandardMaterial({ map: makeWoodTexture("#8d4e1e", "#b56f34", "#3b1b07", 99), color: 0xf4d2aa, roughness: 0.42 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x261207, roughness: 0.65 });
+    const mouthMat = new THREE.MeshStandardMaterial({ color: 0x160903, roughness: 0.72 });
+    const scleraMat = new THREE.MeshStandardMaterial({ color: 0xf7f4ef, roughness: 0.16 });
+    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x07080c, roughness: 0.06 });
+    const glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+    const threeGroup = new THREE.Group();
+    scene.add(threeGroup);
+
+    const bodyPivot = new THREE.Group();
+    bodyPivot.position.set(0, 1.38, 0);
+    threeGroup.add(bodyPivot);
+
+    const torsoGeo = new THREE.CylinderGeometry(0.37, 0.35, 2.08, 36, 18);
+    const tp = torsoGeo.attributes.position;
+    for (let i = 0; i < tp.count; i++) {
+      let x = tp.getX(i), y = tp.getY(i), z = tp.getZ(i);
+      const zn = (y + 1.04) / 2.08;
+      const cheek = Math.exp(-Math.pow((zn - 0.73) / 0.14, 2)) * 0.15;
+      const taper = 1.0 + cheek - 0.06 * Math.sin(zn * Math.PI);
+      x *= 1.06 * taper;
+      z *= 0.84 * (1.0 + cheek * 0.55);
+      if (zn > 0.96) y += 0.065 * Math.max(0, 1 - Math.pow(Math.hypot(x, z) / 0.42, 2));
+      tp.setXYZ(i, x, y, z);
+    }
+    torsoGeo.computeVertexNormals();
+    const torso = new THREE.Mesh(torsoGeo, woodMat);
+    torso.position.y = 0.88;
+    torso.castShadow = true;
+    bodyPivot.add(torso);
+
+    const face = new THREE.Group();
+    face.position.set(0, 1.38, 0.305);
+    bodyPivot.add(face);
+
+    [-1, 1].forEach((side) => {
+      const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 14), woodMat);
+      cheek.scale.set(1.18, 0.76, 0.65); cheek.position.set(side * 0.175, -0.09, -0.01); face.add(cheek);
+      const lid = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.025, 10, 28), darkMat);
+      lid.scale.set(1, 1.08, 0.78); lid.position.set(side * 0.145, 0.095, 0.015); lid.rotation.z = side * -0.14; face.add(lid);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.102, 20, 16), scleraMat);
+      eye.scale.set(0.98, 1.08, 0.66); eye.position.set(side * 0.145, 0.095, 0.01); face.add(eye);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.058, 16, 12), pupilMat);
+      pupil.scale.set(0.96, 1.06, 0.36); pupil.position.set(side * 0.142, 0.095, 0.068); face.add(pupil);
+      const glint = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), glintMat);
+      glint.position.set(side * 0.142 + 0.022, 0.122, 0.088); face.add(glint);
+      const brow = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.024, 0.23, 12), darkMat);
+      brow.position.set(side * 0.148, 0.255, 0.032); brow.rotation.set(0.2, 0, Math.PI / 2 + side * -0.24); face.add(brow);
+    });
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.072, 0.25, 16), woodMat);
+    nose.position.set(0, 0.005, 0.068); nose.rotation.x = 0.24; nose.scale.set(0.95, 1, 1.15); face.add(nose);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.066, 16, 12), woodMat);
+    tip.scale.set(1.16, 0.78, 0.85); tip.position.set(0, -0.075, 0.1); face.add(tip);
+    const smile = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.18, -0.155, 0.025),
+      new THREE.Vector3(-0.08, -0.205, 0.06),
+      new THREE.Vector3(0, -0.212, 0.068),
+      new THREE.Vector3(0.08, -0.205, 0.06),
+      new THREE.Vector3(0.18, -0.155, 0.025)
+    ]), 22, 0.024, 10, false), mouthMat);
+    face.add(smile);
+    const lip = new THREE.Mesh(new THREE.SphereGeometry(0.056, 16, 10), woodMat);
+    lip.scale.set(2.2, 0.44, 0.7); lip.position.set(0, -0.245, 0.045); face.add(lip);
+
+    function makeArm(side) {
+      const sh = new THREE.Group();
+      sh.position.set(side * 0.39, 0.9, 0);
+      bodyPivot.add(sh);
+      const up = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.042, 0.46, 14), woodMat);
+      up.position.set(side * 0.02, -0.22, 0); up.castShadow = true; sh.add(up);
+      const el = new THREE.Group();
+      el.position.set(side * 0.02, -0.45, 0); sh.add(el);
+      el.add(new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), woodMat));
+      const fo = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.036, 0.44, 14), woodMat);
+      fo.position.set(0, -0.22, 0); fo.castShadow = true; el.add(fo);
+      const hand = new THREE.Group();
+      hand.position.set(0, -0.44, 0); el.add(hand);
+      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 10), woodMat);
+      palm.scale.set(0.88, 1.25, 0.72); hand.add(palm);
+      return { sh, el, hand };
+    }
+    const armL = makeArm(-1);
+    const armR = makeArm(1);
+
+    const batPivot = new THREE.Group();
+    batPivot.position.set(0, -0.04, 0.03);
+    armR.hand.add(batPivot);
+    const batShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.105, 1.65, 24), batMat);
+    batShaft.position.set(0, -0.68, 0); batShaft.castShadow = true; batPivot.add(batShaft);
+    const batKnob = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10), batMat);
+    batKnob.scale.set(1, 0.65, 1); batKnob.position.set(0, 0.15, 0); batPivot.add(batKnob);
+    const batCap = new THREE.Mesh(new THREE.SphereGeometry(0.105, 18, 12), batMat);
+    batCap.scale.set(1, 0.56, 1); batCap.position.set(0, -1.5, 0); batPivot.add(batCap);
+
+    function makeLeg(side) {
+      const hip = new THREE.Group();
+      hip.position.set(side * 0.18, -0.14, 0); bodyPivot.add(hip);
+      hip.add(new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), woodMat));
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.043, 0.6, 14), woodMat);
+      thigh.position.set(0, -0.3, 0); thigh.castShadow = true; hip.add(thigh);
+      const knee = new THREE.Group();
+      knee.position.set(0, -0.6, 0); hip.add(knee);
+      const kj = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 10), woodMat);
+      kj.scale.set(0.95, 1.12, 1.08); knee.add(kj);
+      const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 0.6, 14), woodMat);
+      shin.position.set(0, -0.3, 0); shin.castShadow = true; knee.add(shin);
+      const foot = new THREE.Group();
+      foot.position.set(0, -0.6, 0.06); knee.add(foot);
+      const sole = new THREE.Mesh(new THREE.SphereGeometry(0.145, 18, 12), woodMat);
+      sole.scale.set(0.84, 0.36, 1.56); sole.position.set(0, -0.02, 0.08); sole.castShadow = true; foot.add(sole);
+      for (let t = 0; t < 5; t++) {
+        const toe = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), woodMat);
+        toe.scale.set(0.88, 0.72, t <= 1 ? 1.55 : 1.3);
+        toe.position.set((t - 2) * 0.042 * (-side), -0.038, 0.295 - Math.abs(t - 1) * 0.018);
+        foot.add(toe);
+      }
+      return { hip, knee, foot };
+    }
+    const legL = makeLeg(-1);
+    const legR = makeLeg(1);
+
+    const impactRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.55, 0.61, 56),
+      new THREE.MeshBasicMaterial({ color: 0xb68cff, transparent: true, opacity: 0, side: THREE.DoubleSide })
+    );
+    impactRing.rotation.x = -Math.PI / 2;
+    impactRing.position.set(0.32, 0.02, 0.55);
+    threeGroup.add(impactRing);
+
+    // Blender GLB container
+    const blenderGroup = new THREE.Group();
+    blenderGroup.visible = false;
+    scene.add(blenderGroup);
+    let blenderMixer = null, blenderLoaded = false;
+
+    const statusMsg = document.getElementById("statusMsg");
+    const beatLabel = document.getElementById("beatLabel");
+    let mode = "three", paused = false, speed = 1;
+
+    function ensureBlenderLoaded() {
+      if (blenderLoaded) return;
+      statusMsg.textContent = "Loading ../blender/tung_tung_sahur.glb...";
+      new THREE.GLTFLoader().load(
+        "../blender/tung_tung_sahur.glb",
+        (gltf) => {
+          const m = gltf.scene;
+          m.scale.setScalar(1.38);
+          m.traverse((obj) => { if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; } });
+          blenderGroup.add(m);
+          if (gltf.animations && gltf.animations.length) {
+            blenderMixer = new THREE.AnimationMixer(m);
+            gltf.animations.forEach((clip) => blenderMixer.clipAction(clip).play());
+          }
+          blenderLoaded = true;
+          statusMsg.textContent = "Mode: Blender 5.3 GLB (baked animation)";
+        },
+        undefined,
+        () => {
+          statusMsg.textContent = "Serve via HTTP (python -m http.server 8000) to load .glb";
+        }
+      );
+    }
+
+    document.querySelectorAll("[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const m = btn.dataset.mode;
+        if (m === "pause") {
+          paused = !paused;
+          btn.classList.toggle("is-active", paused);
+          btn.textContent = paused ? "Resume" : "Pause";
+          return;
+        }
+        mode = m;
+        document.querySelectorAll('[data-mode="three"], [data-mode="blender"]').forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        threeGroup.visible = mode === "three";
+        blenderGroup.visible = mode === "blender";
+        if (mode === "blender") ensureBlenderLoaded();
+        else statusMsg.textContent = "Mode: Three.js procedural (60 fps)";
+      });
+    });
+
+    const speedInput = document.getElementById("speed");
+    const speedVal = document.getElementById("speedVal");
+    speedInput.addEventListener("input", () => {
+      speed = parseFloat(speedInput.value);
+      speedVal.textContent = speed.toFixed(2) + "x";
+    });
+
+    function sampleKeys(keys, p) {
+      if (p <= keys[0][0]) return keys[0][1];
+      for (let i = 0; i < keys.length - 1; i++) {
+        const [t0, v0] = keys[i], [t1, v1] = keys[i + 1];
+        if (p >= t0 && p <= t1) {
+          const u = (p - t0) / Math.max(1e-5, t1 - t0);
+          return v0 + (v1 - v0) * (u * u * (3 - 2 * u));
+        }
+      }
+      return keys[keys.length - 1][1];
+    }
+
+    const DEG = Math.PI / 180;
+    const hugoPose = [
+      [0.000, 1.12,   4,   4, -4,   -18, -56,  18,  56,   -16,  52,  16, -52,   -18, -72, -58,   -38,  28, -96,  -18],
+      [0.063, 1.38,  -2,  -5,  4,    -4,  -8,   4,   8,    -4,  10,   4, -10,    -8, -18, -26,   -14,  12, -38,  -18],
+      [0.125, 1.32,   4,   3, -2,    -8,  16,   8, -28,    -8, -16,   8,  28,    -8, -24, -24,   -12,  22, -28,  -20],
+      [0.188, 1.39,  -2,  -4,  3,    -6,  -4,   6,   4,    -4,  12,   4, -12,   -12, -18, -28,   -14,  16, -44,  -16],
+      [0.250, 1.30,   5,  -2,  2,   -10,  20,  10, -34,   -10, -20,  10,  34,    -6, -26, -20,   -10,  24, -24,  -22],
+      [0.313, 1.39,   0,   2,  0,    -2, -12,   2,  12,    -2,  12,   2, -12,    -6, -20, -20,    -8,  20, -24,  -18],
+      [0.375, 1.22,   5,   3, -3,   -14, -34,  14,  34,   -14,  34,  14, -34,   -18, -28, -36,   -22,  24, -58,  -14],
+      [0.438, 1.10,   6,  -4,  5,   -20, -58,  20,  58,   -18,  54,  18, -54,   -42, -30, -90,   -22,  70, -54,  -22],
+      [0.500, 1.40,  -2,   0,  0,    -2, -10,   2,  10,    -2,  10,   2, -10,   -10, -52, -78,   -10,  52, -78,  -18],
+      [0.563, 1.29,   4,   3, -2,   -10, -20,  10,  20,   -10,  20,  10, -20,   -14, -62, -86,   -14,  62, -86,  -20],
+      [0.625, 1.41,  -4,   0,  0,     0, -18,   0,  18,     0,  18,   0, -18,   -22, -82, -98,   -22,  82, -98,  -28],
+      [0.688, 1.33,   2, -10, -8,    -8, -22,   8,  22,    -6,  12,   6, -12,   -24, -60, -90,   -22,  96, -92,  -30],
+      [0.750, 1.37,   2,   4,  2,    -4, -16,   4,  16,    -4,  16,   4, -16,   -10, -26, -28,   -12,  26, -30,  -16],
+      [0.813, 1.22,   8,  -3,  2,   -16, -34,  16,  34,   -16,  34,  16, -34,   -20, -38, -46,   -22,  38, -48,  -12],
+      [0.875, 1.24,  22,  10, -6,   -62, -52,  68,  42,   -14,  22,  14, -22,   -66,  24, -28,   -66, -24, -30,  -20],
+      [0.938, 1.18,  26,   8, -4,   -54, -50,  62,  40,   -18,  24,  18, -24,   -70,  26, -24,   -70, -26, -26,  -24],
+      [1.000, 1.12,   4,   4, -4,   -18, -56,  18,  56,   -16,  52,  16, -52,   -18, -72, -58,   -38,  28, -96,  -18],
+    ];
+
+    function samplePose(p) {
+      let a = hugoPose[0], b = hugoPose[hugoPose.length - 1];
+      for (let i = 0; i < hugoPose.length - 1; i++) {
+        if (p >= hugoPose[i][0] && p <= hugoPose[i + 1][0]) { a = hugoPose[i]; b = hugoPose[i + 1]; break; }
+      }
+      const u = (p - a[0]) / Math.max(1e-5, b[0] - a[0]);
+      const e = u * u * (3 - 2 * u);
+      const out = new Array(a.length);
+      for (let k = 1; k < a.length; k++) out[k] = a[k] + (b[k] - a[k]) * e;
+      return out;
+    }
+
+    const clock = new THREE.Clock();
+    let animT = 0;
+
+    function loop() {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, clock.getDelta());
+      if (!paused) animT += dt * speed;
+
+      if (mode === "three") {
+        const phase = (animT * 0.165) % 1.0;
+        const p = samplePose(phase);
+        bodyPivot.position.y = p[1];
+        bodyPivot.rotation.set(p[2] * DEG, p[3] * DEG, p[4] * DEG);
+        legL.hip.rotation.set(p[5] * DEG, 0, p[6] * DEG);
+        legL.knee.rotation.set(p[7] * DEG, 0, p[8] * DEG);
+        legR.hip.rotation.set(p[9] * DEG, 0, p[10] * DEG);
+        legR.knee.rotation.set(p[11] * DEG, 0, p[12] * DEG);
+        armL.sh.rotation.set(p[13] * DEG, 0, p[14] * DEG);
+        armL.el.rotation.x = p[15] * DEG;
+        armR.sh.rotation.set(p[16] * DEG, 0, p[17] * DEG);
+        armR.el.rotation.x = p[18] * DEG;
+        batPivot.rotation.set(p[19] * DEG, 0, 0.22);
+
+        const hits = [0.0, 0.25, 0.438, 0.625, 0.875];
+        let pulse = 0;
+        hits.forEach((s) => {
+          const d = (phase - s + 1.0) % 1.0;
+          if (d < 0.08) {
+            const k = d / 0.08;
+            impactRing.scale.setScalar(0.65 + k * 2.0);
+            pulse = Math.max(pulse, (1 - k) * 0.62);
+          }
+        });
+        impactRing.material.opacity = pulse;
+
+        if (phase < 0.10 || (phase >= 0.40 && phase < 0.48)) beatLabel.textContent = "FROG SQUAT!";
+        else if (phase >= 0.11 && phase < 0.30) beatLabel.textContent = "KNOCK-KNEES!";
+        else if (phase >= 0.49 && phase < 0.72) beatLabel.textContent = "WHOA SHRUG!";
+        else if (phase >= 0.84 && phase < 0.98) beatLabel.textContent = "SIDE-KICK SCOOP!";
+        else beatLabel.textContent = "BOUNCE";
+      } else if (mode === "blender" && blenderMixer && !paused) {
+        blenderMixer.update(dt * speed);
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    loop();
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
