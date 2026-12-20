@@ -42,18 +42,22 @@
       --surface-3: #1b1f2a;
       --border: rgba(236, 240, 248, 0.08);
       --border-strong: rgba(236, 240, 248, 0.16);
-      --border-focus: rgba(155, 109, 255, 0.65);
+      --border-focus: rgba(0, 180, 216, 0.65);
 
       /* Foreground Hierarchy (>= 4.5:1 on #08090c) */
       --text-primary: #f0f2f7;
       --text-secondary: #9ba3b4;
       --text-muted: #767f94;
 
-      /* Single Violet Accent Color */
-      --accent: #9b6dff;
-      --accent-tint: rgba(155, 109, 255, 0.12);
-      --accent-border: rgba(155, 109, 255, 0.34);
-      --accent-text: #c4a6ff;
+      /* Kazakhstan x China Flag Accent System */
+      --accent: #00b4d8;
+      --accent-tint: rgba(0, 180, 216, 0.13);
+      --accent-border: rgba(0, 180, 216, 0.36);
+      --accent-text: #5ce1f2;
+      --flag-kz: #00b4d8;
+      --flag-gold: #f5c542;
+      --flag-cn: #ef233c;
+      --flag-gradient: linear-gradient(90deg, #48dbfb 0%, #f5c542 52%, #ff4d5a 100%);
 
       /* Editorial Typography System (Clean Geometric — Zero Quirky Serif) */
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -80,7 +84,7 @@
 
     /* Browser Surface Craft */
     ::selection {
-      background: rgba(155, 109, 255, 0.30);
+      background: rgba(0, 180, 216, 0.28);
       color: var(--text-primary);
     }
 
@@ -196,10 +200,21 @@
       position: sticky;
       top: 0;
       z-index: 60;
-      background: rgba(8, 9, 12, 0.82);
+      background: rgba(8, 9, 12, 0.84);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
+    }
+
+    .site-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent 0%, rgba(0, 180, 216, 0.55) 28%, rgba(245, 197, 66, 0.55) 52%, rgba(239, 35, 60, 0.55) 76%, transparent 100%);
+      pointer-events: none;
     }
 
     .header-inner {
@@ -376,7 +391,62 @@
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
-      background: radial-gradient(ellipse 44% 62% at 75% 48%, rgba(155, 109, 255, 0.16), rgba(155, 109, 255, 0.04) 48%, transparent 74%);
+      background:
+        radial-gradient(ellipse 38% 54% at 62% 50%, rgba(0, 180, 216, 0.13), transparent 72%),
+        radial-gradient(ellipse 36% 52% at 86% 48%, rgba(239, 35, 60, 0.12), transparent 72%);
+    }
+
+    /* Blended Kazakhstan + China Flag Backdrop Behind Tung Tung Tung Sahur */
+    .sahur-flag-backdrop {
+      position: absolute;
+      right: 1%;
+      top: 7%;
+      width: min(56vw, 780px);
+      height: 86%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.52;
+      -webkit-mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 34%, rgba(0, 0, 0, 0.78) 56%, rgba(0, 0, 0, 0.22) 78%, transparent 100%);
+      mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 34%, rgba(0, 0, 0, 0.78) 56%, rgba(0, 0, 0, 0.22) 78%, transparent 100%);
+      transition: opacity 420ms ease;
+    }
+
+    .sahur-flag-backdrop::before {
+      content: "";
+      position: absolute;
+      inset: -4%;
+      background: url("assets/kz-cn-flag.jpg") center / cover no-repeat;
+      filter: saturate(1.12) contrast(1.06) brightness(0.88);
+      animation: sahurFlagDrift 10s ease-in-out infinite;
+    }
+
+    .sahur-flag-backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(6, 7, 10, 0.55) 0%, transparent 22%, transparent 82%, rgba(6, 7, 10, 0.45) 100%),
+        radial-gradient(ellipse 46% 52% at 50% 50%, transparent 30%, rgba(12, 8, 22, 0.42) 100%);
+    }
+
+    @keyframes sahurFlagDrift {
+      0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+      50% { transform: scale(1.065) translate3d(-0.8%, -0.5%, 0); }
+    }
+
+    .sahur-flag-backdrop.is-hidden {
+      opacity: 0;
+    }
+
+    @media (max-width: 980px) {
+      .sahur-flag-backdrop {
+        right: 0;
+        width: 100%;
+        height: 75%;
+        top: 12%;
+        opacity: 0.24;
+      }
     }
 
     /* Full-bleed Hero 3D Canvas — Zero Clipping, Zero Box */
@@ -407,7 +477,7 @@
       z-index: 4;
       pointer-events: none;
       font-family: 'Anton', Impact, 'Arial Narrow', sans-serif;
-      font-size: clamp(32px, 3.6vw, 52px);
+      font-size: clamp(26px, 2.8vw, 42px);
       font-weight: 400;
       line-height: 1;
       letter-spacing: 0.04em;
@@ -437,6 +507,13 @@
       opacity: 0;
     }
 
+    .sahur-overhead-label.is-sketchfab {
+      left: calc(98% - min(26vw, 330px)) !important;
+      top: 1.5% !important;
+      transform: translate(-50%, 0) !important;
+      animation: none !important;
+    }
+
     @media (max-width: 980px) {
       .sahur-overhead-label {
         display: none;
@@ -446,10 +523,10 @@
     /* Optional Sketchfab Official Transparent Embed (Right Hero Half) */
     .sketchfab-hero-wrap {
       position: absolute;
-      top: 4%;
+      top: 11%;
       right: 2%;
       width: min(52vw, 660px);
-      height: 88%;
+      height: 81%;
       z-index: 3;
       display: none;
       pointer-events: auto;
@@ -463,9 +540,53 @@
 
     .sketchfab-hero-wrap iframe {
       width: 100%;
-      height: 100%;
+      height: calc(100% - 42px);
       border: 0;
       background: transparent;
+      display: block;
+    }
+
+    .sf-anim-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      height: 36px;
+      margin-top: 6px;
+      padding: 0 8px;
+    }
+
+    .sf-anim-btn {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 180, 216, 0.30);
+      background: rgba(12, 13, 20, 0.78);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .sf-anim-btn:hover {
+      color: var(--text-primary);
+      border-color: rgba(245, 197, 66, 0.70);
+    }
+
+    .sf-anim-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .sf-anim-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
     @media (max-width: 980px) {
@@ -484,7 +605,7 @@
       max-width: 1180px;
       width: 100%;
       margin: 0 auto;
-      padding: 48px 24px 28px;
+      padding: 28px 24px 36px;
       pointer-events: none;
       flex: 1;
       display: flex;
@@ -493,19 +614,19 @@
     }
 
     .hero-copy {
-      max-width: 570px;
+      max-width: 640px;
       pointer-events: auto;
     }
 
     .hero-affiliation {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       font-family: var(--font-mono);
-      font-size: 11.5px;
-      letter-spacing: 0.02em;
+      font-size: 12px;
+      letter-spacing: 0.03em;
       color: var(--text-secondary);
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     .hero-affiliation .sep {
@@ -515,13 +636,12 @@
 
     .hero-title {
       font-family: var(--font-display);
-      font-size: clamp(36px, 4.1vw, 54px);
+      font-size: clamp(38px, 4.15vw, 56px);
       font-weight: 600;
-      line-height: 1.09;
-      letter-spacing: -0.035em;
+      line-height: 1.08;
+      letter-spacing: -0.036em;
       color: var(--text-primary);
-      text-wrap: balance;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     .hero-title .t-sans {
@@ -534,20 +654,44 @@
     .hero-title .t-serif {
       font-family: var(--font-display);
       font-style: normal;
-      font-weight: 500;
+      font-weight: 600;
       font-size: 1em;
       letter-spacing: -0.03em;
       color: var(--accent-text);
     }
 
+    /* Cohesive 2-tone flag-matched gradients (no loud 3-color rainbow) */
+    .hero-title .grad-kz {
+      background: linear-gradient(95deg, #62e0f5 0%, #8be9e6 52%, #f4d373 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-title .grad-cn {
+      background: linear-gradient(95deg, #f4d373 0%, #f2945c 48%, #f25f63 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-flag-accent-bar {
+      width: 68px;
+      height: 3px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      background: var(--flag-gradient);
+      box-shadow: 0 0 14px rgba(0, 180, 216, 0.35), 0 0 18px rgba(239, 35, 60, 0.25);
+    }
+
     .hero-lead {
       font-family: var(--font-sans);
       font-size: 15.5px;
-      line-height: 1.62;
+      line-height: 1.65;
       color: var(--text-secondary);
-      max-width: 48ch;
+      max-width: 54ch;
       text-wrap: pretty;
-      margin-bottom: 28px;
+      margin-bottom: 30px;
     }
 
     .hero-lead strong {
@@ -708,7 +852,10 @@
       font-weight: 500;
       font-size: 1em;
       letter-spacing: -0.025em;
-      color: var(--accent-text);
+      background: linear-gradient(95deg, #62e0f5 0%, #f4d373 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
     .section-sub {
@@ -920,7 +1067,7 @@
     .sim-crosshair-x,
     .sim-crosshair-y {
       position: absolute;
-      background: rgba(155, 109, 255, 0.32);
+      background: rgba(0, 180, 216, 0.28);
       pointer-events: none;
       transition: transform 240ms var(--ease-out);
     }
@@ -1190,27 +1337,168 @@
       transition: transform 180ms var(--ease-out), color 160ms ease;
     }
 
+    /* MatrixLab Showcase with Sahur Teacher Illustration */
+    .matrix-showcase-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0 14px;
+    }
+
+    .matrix-tab-btn {
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .matrix-tab-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .matrix-tab-btn.is-active {
+      background: var(--accent-tint);
+      border-color: var(--accent-border);
+      color: var(--accent-text);
+    }
+
+    .matrix-example-card {
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(8, 9, 12, 0.85);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+
+    .matrix-eq-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    .mtx-bracket {
+      display: inline-grid;
+      grid-template-columns: repeat(var(--cols, 2), minmax(26px, auto));
+      gap: 4px 12px;
+      padding: 6px 12px;
+      position: relative;
+      text-align: center;
+      font-weight: 500;
+      color: #f4d373;
+      border-left: 2px solid var(--accent-text);
+      border-right: 2px solid var(--accent-text);
+      border-radius: 3px;
+    }
+
+    .mtx-steps {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .mtx-step-num {
+      color: var(--text-muted);
+      margin-right: 6px;
+    }
+
+    .mtx-result {
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .matrix-cta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sahur-visual-panel {
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(236, 240, 248, 0.12);
+      background: #08090c;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .sahur-visual-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #08090c;
+      overflow: hidden;
+    }
+
+    .sahur-visual-img-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(8, 9, 12, 0.04) 0%, transparent 18%, transparent 82%, rgba(8, 9, 12, 0.32) 100%);
+    }
+
+    .sahur-visual-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 520ms var(--ease-out);
+    }
+
+    .sahur-visual-panel:hover .sahur-visual-img-wrap img {
+      transform: scale(1.03);
+    }
+
     /* =========================================
        INTERACTIVE SYSTEMS CONSOLE
        ========================================= */
     .console-shell {
-      background: var(--surface-1);
+      background:
+        radial-gradient(ellipse 38% 55% at 88% 16%, rgba(239, 35, 60, 0.08), transparent 68%),
+        radial-gradient(ellipse 38% 55% at 10% 85%, rgba(0, 180, 216, 0.08), transparent 68%),
+        var(--surface-1);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       overflow: hidden;
-      background: radial-gradient(ellipse 46% 64% at 75% 48%, rgba(155, 109, 255, 0.14), rgba(155, 109, 255, 0.03) 48%, transparent 74%);
     }
 
     .console-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       padding: 12px 20px;
       border-bottom: 1px solid var(--border);
       background: var(--bg);
       font-family: var(--font-mono);
       font-size: 12px;
       color: var(--text-muted);
+    }
+
+    .console-bar-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
     }
 
     .console-host {
@@ -1222,13 +1510,41 @@
 
     .console-body {
       padding: 20px;
-      min-height: 216px;
-      max-height: 320px;
+      min-height: 224px;
+      max-height: 360px;
       overflow-y: auto;
       font-family: var(--font-mono);
       font-size: 13px;
       line-height: 1.65;
       color: var(--text-secondary);
+      cursor: text;
+    }
+
+    .console-ascii {
+      margin: 2px 0 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.28;
+      white-space: pre;
+      overflow-x: auto;
+      color: var(--accent-text);
+    }
+
+    .console-rampage {
+      color: #ff4545;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-shadow: 0 0 12px rgba(255, 28, 28, 0.45);
+    }
+
+    .console-rain {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.2;
+      color: #5ce1f2;
+      white-space: pre;
+      overflow: hidden;
+      opacity: 0.9;
     }
 
     .console-entry {
@@ -1663,7 +1979,7 @@
       border-radius: var(--radius-md);
       padding: 8px;
       overflow: hidden;
-      background: radial-gradient(ellipse 46% 64% at 75% 48%, rgba(155, 109, 255, 0.14), rgba(155, 109, 255, 0.03) 48%, transparent 74%);
+      background: radial-gradient(ellipse 46% 64% at 75% 48%, rgba(0, 180, 216, 0.13), rgba(239, 35, 60, 0.05) 48%, transparent 74%);
     }
 
     .qr-modal-frame img {
@@ -2223,10 +2539,13 @@
          HERO — Full-Viewport Editorial + Unboxed Seamless 3D Manifold
          ========================================= -->
     <section class="hero-band" id="heroSection">
+      <!-- Blended Kazakhstan + China flag softly framed behind Sahur -->
+      <div id="sahurFlagBackdrop" class="sahur-flag-backdrop" aria-hidden="true"></div>
+
       <!-- Full-bleed WebGL canvas: impossible to clip against an invisible box -->
       <canvas id="hero3dCanvas" aria-label="Interactive 3D Tung Tung Tung Sahur Hugo Hilaire Dance"></canvas>
 
-      <div id="sahurOverheadLabel" class="sahur-overhead-label" aria-hidden="true">-100 KAZAKH</div>
+      <div id="sahurOverheadLabel" class="sahur-overhead-label" aria-hidden="true">-256 QUESTION BANKS</div>
 
       <!-- Official Sketchfab Embed (toggled via HUD "Sketchfab" button) -->
       <div id="sketchfabWrap" class="sketchfab-hero-wrap" aria-label="Tung Tung Tung Sahur Sketchfab 3D Animated">
@@ -2237,32 +2556,35 @@
           allowfullscreen
           data-src="https://sketchfab.com/models/e872a85e8f374db7bc6fd4fe9445654a/embed?autostart=1&transparent=1&ui_infos=0&ui_controls=0&ui_stop=0&ui_inspector=0&ui_watermark_link=0&ui_watermark=0&ui_ar=0&ui_help=0&ui_settings=0&ui_vr=0&ui_fullscreen=0&ui_annotations=0&ui_hint=0&preload=1&camera=0"
         ></iframe>
+        <div id="sfAnimBar" class="sf-anim-bar" aria-label="Sketchfab animation selector">
+          <span class="sf-anim-status">Loading animations…</span>
+        </div>
       </div>
 
       <div class="hero-inner">
         <div class="hero-copy">
+          <div class="hero-flag-accent-bar hero-stagger" aria-hidden="true"></div>
           <div class="hero-affiliation hero-stagger">
-            <span>Harbin Institute of Technology, Shenzhen</span>
+            <span>KZ × CN</span>
             <span class="sep">·</span>
-            <span>Computer Science &amp; Technology</span>
+            <span>Harbin Institute of Technology, Shenzhen</span>
           </div>
 
           <h1 class="hero-title hero-stagger">
-            <span class="t-sans">Systems architecture,</span>
-            <span class="t-serif">autonomous agent frameworks,</span>
-            <span class="t-sans">and</span>
-            <span class="t-serif">low-level software.</span>
+            <span class="t-sans">Learn Math &amp; more</span><br />
+            <span class="t-sans">with</span> <span class="t-serif grad-kz">Tung Tung Sahur,</span><br />
+            <span class="t-sans">and</span> <span class="t-serif grad-cn">mog your GPA.</span>
           </h1>
 
           <p class="hero-lead hero-stagger">
-            CS student at <strong>HITSZ</strong> building native desktop tools in <strong>Rust &amp; C/C++</strong>,
-            iOS USB tooling, and multi-agent systems.
+            Exact linear algebra in <strong>MatrixLab</strong>, native <strong>Rust &amp; C/C++</strong> tools,<br />
+            iOS USB instrumentation, and multi-agent systems at <strong>HITSZ</strong>.
           </p>
 
           <div class="hero-cta-row hero-stagger">
-            <a href="#work" class="btn btn-primary">
-              <span>Inspect selected work</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            <a href="matrix/index.html" class="btn btn-primary">
+              <span>Learn math in MatrixLab</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </a>
 
             <button id="heroCopyEmailBtn" type="button" class="btn btn-secondary">
@@ -2293,139 +2615,75 @@
     </section>
 
     <!-- =========================================
-         SECTION 1 — SELECTED WORK (Editorial Asymmetric Spread)
+         SECTION 1 — MATRIXLAB WITH SAHUR (Interactive Examples + Custom Visual)
          ========================================= -->
     <section class="section" id="work">
       <div class="container">
         <div class="section-header reveal">
           <div>
-            <h2 class="section-heading">Selected <span class="serif-accent">engineering</span> work</h2>
+            <h2 class="section-heading">MatrixLab <span class="serif-accent">with Sahur</span></h2>
           </div>
           <p class="section-sub">
-            Native desktop tools, USB protocol bridges, and multi-agent experiments.
+            Exact BigInt rational linear algebra (p/q) — zero floating-point drift, explained step by step.
           </p>
         </div>
 
-        <!-- Flagship Spread: GeoShift -->
+        <!-- Flagship Spread: MatrixLab Examples + Sahur Teacher Illustration -->
         <article class="flagship-grid reveal">
           <div>
             <div class="project-meta-row">
-              <span class="tag-pill accent">v1.0.0 release</span>
-              <span class="tag-pill">Rust &amp; Tauri v2</span>
-              <span class="tag-pill">Apple DVT over USB</span>
+              <span class="tag-pill accent">7 instruments</span>
+              <span class="tag-pill">Exact p/q rationals</span>
+              <span class="tag-pill">Exam Mode</span>
             </div>
 
-            <h3 class="flagship-title">GeoShift — Native iOS GPS Simulation Controller</h3>
+            <h3 class="flagship-title">Exact Linear Algebra Workbench</h3>
 
             <p class="flagship-desc">
-              A lightweight cross-platform desktop instrument engineered in <strong>Rust (Tauri v2)</strong> with a Python DVT protocol bridge to simulate iOS GPS telemetry over physical USB connections. Communicates directly with Apple's developer instrumentation daemon (<code>com.apple.dt.simulatelocation</code>) without jailbreak or persistent OS modifications, with instant one-click satellite restoration.
+              Pick an example below to watch how <strong>MatrixLab</strong> breaks down determinants, inverses, and Gauss-Jordan row reduction with clean exact fractions — no messy rounding like <code>0.33333334</code>.
             </p>
 
-            <div class="spec-ledger">
-              <div class="spec-row">
-                <span class="spec-key">Desktop runtime</span>
-                <span class="spec-val">Rust + Tauri v2 native webview</span>
+            <div class="matrix-showcase-tabs" role="tablist" aria-label="MatrixLab examples">
+              <button type="button" class="matrix-tab-btn is-active" data-mtx="det">det(A) 2×2</button>
+              <button type="button" class="matrix-tab-btn" data-mtx="inv">Inverse A⁻¹</button>
+              <button type="button" class="matrix-tab-btn" data-mtx="rref">Gauss-Jordan RREF</button>
+            </div>
+
+            <div id="matrixExampleCard" class="matrix-example-card" aria-live="polite">
+              <div class="matrix-eq-row">
+                <span style="color: var(--accent-text);">A =</span>
+                <span class="mtx-bracket" style="--cols: 2;">
+                  <span>2</span><span>3</span>
+                  <span>1</span><span>5</span>
+                </span>
+                <span style="color: var(--text-muted);">→</span>
+                <span class="mtx-result">det(A) = 7</span>
               </div>
-              <div class="spec-row">
-                <span class="spec-key">Device transport</span>
-                <span class="spec-val">Apple DVT over usbmuxd tunnel</span>
-              </div>
-              <div class="spec-row">
-                <span class="spec-key">Cartography engine</span>
-                <span class="spec-val">Leaflet OpenStreetMap dark viewport</span>
-              </div>
-              <div class="spec-row">
-                <span class="spec-key">State recovery</span>
-                <span class="spec-val">Ephemeral override with instant reset</span>
+              <div class="mtx-steps">
+                <div><span class="mtx-step-num">01</span>Use <code>det([[a, b], [c, d]]) = a·d − b·c</code></div>
+                <div><span class="mtx-step-num">02</span>Multiply diagonals: <code>2·5 = 10</code>, <code>3·1 = 3</code></div>
+                <div><span class="mtx-step-num">03</span>Subtract: <span class="mtx-result">10 − 3 = 7 ≠ 0</span> (invertible!)</div>
               </div>
             </div>
 
-            <div class="download-group">
-              <span class="download-label">Verified binaries from GitHub Releases</span>
-              <div class="download-links">
-                <a href="https://github.com/shushpaaaa/GeoShift/releases/download/v1.0.0/GeoShift_1.0.0_universal.dmg" target="_blank" rel="noopener" class="dl-btn">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                  <span>macOS Universal .dmg</span>
-                  <span class="dl-size">4.5 MB</span>
-                </a>
-                <a href="https://github.com/shushpaaaa/GeoShift/releases/download/v1.0.0/GeoShift_1.0.0_aarch64.dmg" target="_blank" rel="noopener" class="dl-btn">
-                  <span>Apple Silicon .dmg</span>
-                  <span class="dl-size">2.5 MB</span>
-                </a>
-                <a href="https://github.com/shushpaaaa/GeoShift/releases/download/v1.0.0/GeoShift-Setup-1.0.0.exe" target="_blank" rel="noopener" class="dl-btn">
-                  <span>Windows Setup .exe</span>
-                  <span class="dl-size">1.5 MB</span>
-                </a>
-                <a href="geoshift/index.html" class="dl-btn" style="color: var(--accent-text); border-color: var(--accent-border);">
-                  <span>Product page &amp; SHA-256 →</span>
-                </a>
-                <a href="notes/ios-gps-usbmuxd.html" class="dl-btn">
-                  <span>Architecture note →</span>
-                </a>
-                <a href="https://github.com/shushpaaaa/GeoShift" target="_blank" rel="noopener" class="dl-btn">
-                  <img src="assets/icons/github.svg" alt="" class="btn-icon-img" width="14" height="14" />
-                  <span>Source ↗</span>
-                </a>
-              </div>
+            <div class="matrix-cta-bar">
+              <a href="matrix/index.html" class="btn btn-primary">
+                <span>Open MatrixLab</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+              <a href="geoshift/index.html" class="btn btn-secondary">
+                <span>GeoShift v1.0.0 →</span>
+              </a>
+              <a href="notes/ios-gps-usbmuxd.html" class="btn btn-ghost">
+                <span>Notes →</span>
+              </a>
             </div>
           </div>
 
-          <!-- Live Interactive GeoShift Coordinate Simulator -->
-          <div class="instrument-panel" aria-label="Interactive GeoShift telemetry preview">
-            <div class="instrument-head">
-              <span class="instrument-title">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>
-                <span>GeoShift telemetry preview</span>
-              </span>
-              <span id="simStateBadge" class="instrument-state">Override active</span>
-            </div>
-
-            <div id="simViewport" class="sim-viewport" role="application" aria-label="Click anywhere to simulate GPS coordinates">
-              <svg class="sim-grid-svg" viewBox="0 0 400 220" preserveAspectRatio="none">
-                <defs>
-                  <pattern id="geoGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(236,240,248,0.06)" stroke-width="1"/>
-                  </pattern>
-                </defs>
-                <rect width="100%" height="100%" fill="url(#geoGrid)" />
-                <line x1="0" y1="110" x2="400" y2="110" stroke="rgba(236,240,248,0.1)" stroke-dasharray="3 3" />
-                <line x1="200" y1="0" x2="200" y2="220" stroke="rgba(236,240,248,0.1)" stroke-dasharray="3 3" />
-              </svg>
-              <div id="simCrossX" class="sim-crosshair-x"></div>
-              <div id="simCrossY" class="sim-crosshair-y"></div>
-              <div id="simPin" class="sim-pin"></div>
-              <span class="sim-hint">Click viewport to dispatch coordinates</span>
-            </div>
-
-            <div class="sim-presets" role="group" aria-label="Location presets">
-              <button type="button" class="preset-btn is-active" data-lat="22.5872" data-lng="113.9726" data-name="Shenzhen · HITSZ">Shenzhen</button>
-              <button type="button" class="preset-btn" data-lat="35.6762" data-lng="139.6503" data-name="Tokyo">Tokyo</button>
-              <button type="button" class="preset-btn" data-lat="37.7749" data-lng="-122.4194" data-name="San Francisco">San Francisco</button>
-              <button type="button" class="preset-btn" data-lat="47.3769" data-lng="8.5417" data-name="Zurich">Zurich</button>
-            </div>
-
-            <div class="telemetry-readout">
-              <div class="tele-item">
-                <span class="tele-label">Latitude</span>
-                <span id="teleLat" class="tele-val">22.5872° N</span>
-              </div>
-              <div class="tele-item">
-                <span class="tele-label">Longitude</span>
-                <span id="teleLng" class="tele-val">113.9726° E</span>
-              </div>
-              <div class="tele-item">
-                <span class="tele-label">Service</span>
-                <span class="tele-val">dt.simulatelocation</span>
-              </div>
-              <div class="tele-item">
-                <span class="tele-label">Active target</span>
-                <span id="teleTarget" class="tele-val">Shenzhen · HITSZ</span>
-              </div>
-            </div>
-
-            <div class="sim-footer">
-              <span id="simPacket" class="sim-packet">usbmuxd → set(22.5872, 113.9726)</span>
-              <button id="simResetBtn" type="button" class="btn btn-ghost">Restore GPS</button>
+          <!-- Custom 2000s Comic Art: Sahur Pointing at MatrixLab Chalkboard -->
+          <div class="sahur-visual-panel" aria-label="Tung Tung Tung Sahur explaining determinant of matrix A">
+            <div class="sahur-visual-img-wrap">
+              <img src="assets/sahur-matrix-art.jpg" alt="2000s comic-style Tung Tung Tung Sahur pointing at MatrixLab chalkboard A = [[2,3],[1,5]], det(A) = 7" loading="lazy" />
             </div>
           </div>
         </article>
@@ -2688,17 +2946,18 @@
           </p>
         </div>
 
-        <div class="console-shell reveal">
+        <div class="console-shell reveal" id="consoleShell">
           <div class="console-bar">
             <span class="console-host">
               <span>olzhas@hitsz-node-01 ~ zsh</span>
             </span>
+            <span class="console-bar-meta" id="consoleMeta">↑↓ history · Tab complete</span>
           </div>
 
           <div id="termScreen" class="console-body" aria-live="polite">
             <div class="console-entry">
               <div style="color: var(--text-muted);"># Harbin Institute of Technology, Shenzhen — Interactive shell</div>
-              <div>Type <span style="color: var(--accent-text);">help</span> to list commands, or use the quick triggers below.</div>
+              <div>Type <span style="color: var(--accent-text);">help</span> for commands, control 3D Sahur &amp; audio, or jump between site versions.</div>
             </div>
           </div>
 
@@ -2708,7 +2967,7 @@
               id="termInput"
               type="text"
               class="console-input"
-              placeholder="help, geoshift, projects, stack, contact..."
+              placeholder="help, sahur, rampage, play, neofetch, 2001, projects..."
               autocomplete="off"
               spellcheck="false"
               aria-label="Terminal command input"
@@ -2716,12 +2975,15 @@
           </div>
 
           <div class="console-chips">
-            <span class="console-chips-label">Commands:</span>
+            <span class="console-chips-label">Quick:</span>
             <button type="button" class="cmd-chip" data-cmd="help">help</button>
-            <button type="button" class="cmd-chip" data-cmd="geoshift">geoshift</button>
+            <button type="button" class="cmd-chip" data-cmd="sahur">sahur</button>
+            <button type="button" class="cmd-chip" data-cmd="torus">torus</button>
+            <button type="button" class="cmd-chip" data-cmd="play">play</button>
+            <button type="button" class="cmd-chip" data-cmd="rampage">rampage</button>
+            <button type="button" class="cmd-chip" data-cmd="neofetch">neofetch</button>
+            <button type="button" class="cmd-chip" data-cmd="2001">2001</button>
             <button type="button" class="cmd-chip" data-cmd="projects">projects</button>
-            <button type="button" class="cmd-chip" data-cmd="stack">stack</button>
-            <button type="button" class="cmd-chip" data-cmd="whoami">whoami</button>
             <button type="button" class="cmd-chip" data-cmd="contact">contact</button>
             <button type="button" class="cmd-chip" data-cmd="clear">clear</button>
           </div>
@@ -3023,19 +3285,24 @@
         const ambient = new THREE.AmbientLight(0x28203c, 1.4);
         scene.add(ambient);
 
-        const hemi = new THREE.HemisphereLight(0xd2bcff, 0x221728, 0.9);
+        const hemi = new THREE.HemisphereLight(0xd9f7ff, 0x241214, 0.92);
         scene.add(hemi);
 
-        const keyLight = new THREE.DirectionalLight(0xffe4c8, 1.25);
-        keyLight.position.set(-4.5, 5.2, 6.0);
+        const keyLight = new THREE.DirectionalLight(0xffe8c2, 1.3);
+        keyLight.position.set(-4.0, 5.2, 6.2);
         scene.add(keyLight);
 
-        const rimLight = new THREE.DirectionalLight(0xa875ff, 2.25);
-        rimLight.position.set(5.2, 3.0, -3.5);
+        // Dual KZ turquoise (left) + CN crimson (right) rim lights matching the flag backdrop
+        const rimLight = new THREE.DirectionalLight(0x38d9f5, 2.05);
+        rimLight.position.set(-5.2, 3.2, -3.2);
         scene.add(rimLight);
 
-        const fillLight = new THREE.DirectionalLight(0xd8caff, 0.55);
-        fillLight.position.set(2.0, -1.0, 5.0);
+        const rimLightCN = new THREE.DirectionalLight(0xff4d5a, 1.85);
+        rimLightCN.position.set(5.2, 2.8, -3.0);
+        scene.add(rimLightCN);
+
+        const fillLight = new THREE.DirectionalLight(0xfff0d4, 0.48);
+        fillLight.position.set(1.8, -1.0, 5.0);
         scene.add(fillLight);
 
         const pivot = new THREE.Group();
@@ -3069,7 +3336,7 @@
 
         const coreEdgeMesh = new THREE.LineSegments(
           new THREE.EdgesGeometry(coreGeo),
-          new THREE.LineBasicMaterial({ color: 0xc4a6ff, transparent: true, opacity: 0.44 })
+          new THREE.LineBasicMaterial({ color: 0x48dbfb, transparent: true, opacity: 0.44 })
         );
         coreMesh.add(coreEdgeMesh);
 
@@ -3104,7 +3371,7 @@
         const geoSphere = new THREE.IcosahedronGeometry(1.42, 2);
         geoGroup.add(new THREE.LineSegments(
           new THREE.WireframeGeometry(geoSphere),
-          new THREE.LineBasicMaterial({ color: 0xc4a6ff, transparent: true, opacity: 0.22 })
+          new THREE.LineBasicMaterial({ color: 0xf5c542, transparent: true, opacity: 0.24 })
         ));
         geoGroup.add(new THREE.Points(
           geoSphere,
@@ -3142,7 +3409,7 @@
         lorenzGeo.setAttribute("position", new THREE.BufferAttribute(lorenzPts, 3));
         lorenzGroup.add(new THREE.Line(
           lorenzGeo,
-          new THREE.LineBasicMaterial({ color: 0x9b6dff, transparent: true, opacity: 0.60 })
+          new THREE.LineBasicMaterial({ color: 0xff4d5a, transparent: true, opacity: 0.60 })
         ));
         lorenzGroup.add(new THREE.Points(
           lorenzGeo,
@@ -3552,36 +3819,27 @@
         const legL = makeSahurLeg(-1);
         const legR = makeSahurLeg(1);
 
-        // Floor shadow disc + expanding purple beat ring
+        // Soft radial contact shadow beneath Sahur (no harsh rings or hoops)
+        const shadowCanvas = document.createElement("canvas");
+        shadowCanvas.width = 256;
+        shadowCanvas.height = 256;
+        const shadowCtx = shadowCanvas.getContext("2d");
+        const shadowGrad = shadowCtx.createRadialGradient(128, 128, 8, 128, 128, 124);
+        shadowGrad.addColorStop(0.0, "rgba(0, 0, 0, 0.72)");
+        shadowGrad.addColorStop(0.45, "rgba(0, 0, 0, 0.34)");
+        shadowGrad.addColorStop(0.78, "rgba(18, 10, 32, 0.08)");
+        shadowGrad.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+        shadowCtx.fillStyle = shadowGrad;
+        shadowCtx.fillRect(0, 0, 256, 256);
+        const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+
         const floorDisc = new THREE.Mesh(
-          new THREE.CircleGeometry(1.05, 48),
-          new THREE.MeshBasicMaterial({ color: 0x030407, transparent: true, opacity: 0.48 })
+          new THREE.PlaneGeometry(2.3, 2.3),
+          new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
         );
         floorDisc.rotation.x = -Math.PI / 2;
         floorDisc.position.y = -0.02;
         sahurActor.add(floorDisc);
-
-        const impactRing = new THREE.Mesh(
-          new THREE.RingGeometry(0.55, 0.61, 56),
-          new THREE.MeshBasicMaterial({
-            color: 0xb68cff,
-            transparent: true,
-            opacity: 0.0,
-            side: THREE.DoubleSide
-          })
-        );
-        impactRing.rotation.x = -Math.PI / 2;
-        impactRing.position.set(0.0, 0.0, 0.0);
-        sahurActor.add(impactRing);
-
-        // Subtle violet orbital halo framing Sahur on the right side
-        const haloRing = new THREE.Mesh(
-          new THREE.TorusGeometry(1.42, 0.008, 12, 100),
-          new THREE.MeshBasicMaterial({ color: 0x9b6dff, transparent: true, opacity: 0.28 })
-        );
-        haloRing.position.set(0, 1.45, -0.45);
-        haloRing.rotation.set(Math.PI * 0.08, Math.PI * -0.14, 0);
-        sahurActor.add(haloRing);
 
         sahurGroup.scale.setScalar(1.0);
         sahurGroup.visible = true;
@@ -3589,8 +3847,69 @@
         topoGroups.sahur = sahurGroup;
 
         // ==========================================
-        // 2e. BLENDER EXPORT (.GLB) LOADER
+        // 2e. HIGH-DETAIL SCULPTED SAHUR DANCE (.GLB) LOADER (Primary on HTTP/GitHub Pages)
         // ==========================================
+        const sculptedGroup = new THREE.Group();
+        sculptedGroup.visible = false;
+        pivot.add(sculptedGroup);
+
+        let sculptedMixer = null;
+        let sculptedLoaded = false;
+        let sculptedLoading = false;
+
+        // Share soft contact shadow with sculpted GLB
+        const sculptedShadow = floorDisc.clone();
+        sculptedShadow.position.set(0, -1.56, 0);
+        sculptedShadow.scale.setScalar(1.1);
+        sculptedGroup.add(sculptedShadow);
+
+        function loadSculptedSahur(forceSwitch = false) {
+          if (sculptedLoaded || sculptedLoading || typeof THREE.GLTFLoader !== "function") return;
+          if (location.protocol === "file:") return; // Fallback to procedural mesh on file://
+          sculptedLoading = true;
+          const loader = new THREE.GLTFLoader();
+          loader.load(
+            "blender/sahur_dance.glb",
+            (gltf) => {
+              const model = gltf.scene;
+              // Normalize height & ground feet cleanly at y = -1.56
+              const box = new THREE.Box3().setFromObject(model);
+              const size = new THREE.Vector3();
+              const center = new THREE.Vector3();
+              box.getSize(size);
+              box.getCenter(center);
+              const targetH = 3.10;
+              const s = targetH / Math.max(0.01, size.y);
+              model.scale.setScalar(s);
+              model.position.set(-center.x * s, -box.min.y * s - 1.56, -center.z * s);
+              model.traverse((obj) => {
+                if (obj.isMesh && obj.material) {
+                  obj.material.envMapIntensity = 0.85;
+                  obj.material.needsUpdate = true;
+                }
+              });
+              sculptedGroup.add(model);
+              if (gltf.animations && gltf.animations.length > 0) {
+                sculptedMixer = new THREE.AnimationMixer(model);
+                const action = sculptedMixer.clipAction(gltf.animations[0]);
+                action.setLoop(THREE.LoopRepeat, Infinity);
+                action.play();
+              }
+              sculptedLoaded = true;
+              sculptedLoading = false;
+              if (activeMode === "sahur" || forceSwitch) {
+                sahurGroup.visible = false;
+                sculptedGroup.visible = true;
+              }
+            },
+            undefined,
+            () => {
+              sculptedLoading = false;
+              console.info("sahur_dance.glb unavailable; keeping procedural Three.js Sahur.");
+            }
+          );
+        }
+
         const blenderGroup = new THREE.Group();
         blenderGroup.visible = false;
         pivot.add(blenderGroup);
@@ -3605,13 +3924,22 @@
           blenderLoading = true;
           const loader = new THREE.GLTFLoader();
           loader.load(
-            "blender/tung_tung_sahur.glb",
+            "blender/sahur_dance.glb",
             (gltf) => {
               const model = gltf.scene;
-              model.scale.setScalar(1.38);
-              model.position.set(0, -1.52, 0);
-              model.rotation.y = 0;
+              const box = new THREE.Box3().setFromObject(model);
+              const size = new THREE.Vector3();
+              const center = new THREE.Vector3();
+              box.getSize(size);
+              box.getCenter(center);
+              const s = 3.10 / Math.max(0.01, size.y);
+              model.scale.setScalar(s);
+              model.position.set(-center.x * s, -box.min.y * s - 1.56, -center.z * s);
               blenderGroup.add(model);
+              const sh = floorDisc.clone();
+              sh.position.set(0, -1.56, 0);
+              sh.scale.setScalar(1.1);
+              blenderGroup.add(sh);
               if (gltf.animations && gltf.animations.length > 0) {
                 blenderMixer = new THREE.AnimationMixer(model);
                 gltf.animations.forEach((clip) => {
@@ -3624,7 +3952,6 @@
             undefined,
             () => {
               blenderLoading = false;
-              // Graceful fallback if opened via file:// (CORS blocks local GLB fetch)
               const activeBtn = document.querySelector('.hud-topo-btn[data-topo="sahur"]');
               document.querySelectorAll(".hud-topo-btn").forEach((b) => b.classList.remove("is-active"));
               if (activeBtn) activeBtn.classList.add("is-active");
@@ -3634,28 +3961,152 @@
           );
         }
 
+        // Kick off loading the sculpted dancing Sahur GLB right away on HTTP/GitHub Pages
+        loadSculptedSahur();
+
         // Default hero: Tung Tung Tung Sahur (hide abstract torus/core until switched)
         torusGroup.visible = false;
         coreMesh.visible = false;
 
         let activeMode = "sahur";
         let spinMultiplier = 1.0;
+
+        // Lazy-load Sketchfab Viewer API so we can switch off "idle" automatically
+        let sfInitStarted = false;
+        let sfApi = null;
+        function initSketchfabViewer() {
+          if (sfInitStarted) return;
+          sfInitStarted = true;
+          const sfFrame = document.getElementById("sketchfabFrame");
+          const sfAnimBar = document.getElementById("sfAnimBar");
+          if (!sfFrame) return;
+
+          const fallbackToRawEmbed = () => {
+            if (!sfFrame.src) sfFrame.src = sfFrame.dataset.src;
+            if (sfAnimBar) {
+              sfAnimBar.innerHTML = `<span class="sf-anim-status">Pick animation inside viewer (no dance clip in model)</span>`;
+            }
+          };
+
+          const startClient = () => {
+            if (typeof window.Sketchfab !== "function") {
+              fallbackToRawEmbed();
+              return;
+            }
+            const client = new window.Sketchfab("1.12.1", sfFrame);
+            client.init("e872a85e8f374db7bc6fd4fe9445654a", {
+              autostart: 1,
+              transparent: 1,
+              ui_infos: 0,
+              ui_controls: 0,
+              ui_stop: 0,
+              ui_inspector: 0,
+              ui_watermark: 0,
+              ui_watermark_link: 0,
+              ui_ar: 0,
+              ui_help: 0,
+              ui_settings: 0,
+              ui_vr: 0,
+              ui_fullscreen: 0,
+              ui_annotations: 0,
+              ui_hint: 0,
+              preload: 1,
+              camera: 0,
+              success(api) {
+                sfApi = api;
+                api.start();
+                api.addEventListener("viewerready", () => {
+                  api.getAnimations((err, anims) => {
+                    if (err || !Array.isArray(anims) || !anims.length) {
+                      if (sfAnimBar) sfAnimBar.innerHTML = `<span class="sf-anim-status">Ready (no animations found)</span>`;
+                      return;
+                    }
+                    // Prefer lively animations over static idle
+                    const preferOrder = ["run", "attack", "walk", "idle2", "idle", "dying", "tpose"];
+                    const pickBest = () => {
+                      for (const key of preferOrder) {
+                        const hit = anims.find((a) => String(a[1] || "").toLowerCase().includes(key));
+                        if (hit) return hit;
+                      }
+                      return anims[0];
+                    };
+                    const initial = pickBest();
+                    const setAnim = (uid) => {
+                      api.setCurrentAnimationByUID(uid);
+                      api.setCycleMode("loopOne");
+                      api.play();
+                      if (sfAnimBar) {
+                        sfAnimBar.querySelectorAll(".sf-anim-btn").forEach((b) => {
+                          b.classList.toggle("is-active", b.dataset.uid === uid);
+                        });
+                      }
+                    };
+                    if (sfAnimBar) {
+                      sfAnimBar.innerHTML = "";
+                      anims.forEach((a) => {
+                        const uid = a[0];
+                        const name = String(a[1] || "Anim").trim();
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "sf-anim-btn" + (uid === initial[0] ? " is-active" : "");
+                        btn.dataset.uid = uid;
+                        btn.textContent = name;
+                        btn.title = name === "idle" ? "Static idle clip" : `Play ${name} animation`;
+                        btn.addEventListener("click", () => setAnim(uid));
+                        sfAnimBar.appendChild(btn);
+                      });
+                    }
+                    setAnim(initial[0]);
+                  });
+                });
+              },
+              error: fallbackToRawEmbed
+            });
+          };
+
+          if (typeof window.Sketchfab === "function") {
+            startClient();
+          } else {
+            const sdk = document.createElement("script");
+            sdk.src = "https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js";
+            sdk.async = true;
+            sdk.onload = startClient;
+            sdk.onerror = fallbackToRawEmbed;
+            document.head.appendChild(sdk);
+          }
+        }
+
         window.__hero3DControl = {
           setTopology(mode) {
             activeMode = mode;
             Object.keys(topoGroups).forEach((k) => {
               topoGroups[k].visible = k === mode;
             });
+            if (mode === "sahur" && sculptedLoaded) {
+              sahurGroup.visible = false;
+              sculptedGroup.visible = true;
+            } else {
+              sculptedGroup.visible = false;
+            }
             const isSketchfab = mode === "sketchfab";
             const overheadLabel = document.getElementById("sahurOverheadLabel");
             if (overheadLabel) {
               overheadLabel.classList.toggle("is-hidden", mode === "torus" || mode === "geodesic" || mode === "lorenz");
+              overheadLabel.classList.toggle("is-sketchfab", isSketchfab);
+            }
+            const flagBackdrop = document.getElementById("sahurFlagBackdrop");
+            if (flagBackdrop) {
+              flagBackdrop.classList.toggle("is-hidden", mode === "torus" || mode === "geodesic" || mode === "lorenz");
             }
             const sfWrap = document.getElementById("sketchfabWrap");
-            const sfFrame = document.getElementById("sketchfabFrame");
             if (sfWrap) sfWrap.classList.toggle("is-active", isSketchfab);
-            if (isSketchfab && sfFrame && !sfFrame.src) {
-              sfFrame.src = sfFrame.dataset.src;
+            if (isSketchfab) {
+              initSketchfabViewer();
+            } else if (sfApi) {
+              try { sfApi.pause(); } catch {}
+            }
+            if (isSketchfab && sfApi) {
+              try { sfApi.play(); } catch {}
             }
             canvas.style.visibility = isSketchfab ? "hidden" : "visible";
             const isTopo = mode === "torus" || mode === "geodesic" || mode === "lorenz";
@@ -3678,7 +4129,7 @@
         function buildMeridian(radius, tiltX, tiltY, opacity, speed) {
           const ringGeo = new THREE.TorusGeometry(radius, 0.006, 12, 120);
           const ringMat = new THREE.MeshBasicMaterial({
-            color: 0xc4a6ff,
+            color: 0x5ce1f2,
             transparent: true,
             opacity: opacity
           });
@@ -3881,7 +4332,10 @@
 
           if (!reducedMotion) {
             if (activeMode === "sahur") {
-              mocapFrame = (mocapFrame + dt * HUGO_MOCAP.fps * spinMultiplier) % HUGO_MOCAP.count;
+              if (sculptedLoaded && sculptedMixer) {
+                sculptedMixer.update(dt * spinMultiplier);
+              } else {
+                mocapFrame = (mocapFrame + dt * HUGO_MOCAP.fps * spinMultiplier) % HUGO_MOCAP.count;
               const f = lerpFrame(mocapFrame);
               sahurBodyPivot.position.set(f[0] * 0.45, 1.05 + f[1] * 0.65, 0);
               aimBoneWorld(sahurBodyPivot, f[2], f[3], f[4], V_UP);
@@ -3906,10 +4360,10 @@
               legL.foot.quaternion.identity();
               legR.foot.quaternion.identity();
 
-              const pulse = Math.max(0, Math.min(0.55, (-f[1]) * 1.8));
-              impactRing.scale.setScalar(0.85 + pulse * 1.15);
-              impactRing.material.opacity = pulse * 0.55;
-              haloRing.rotation.z = t * 0.2 * spinMultiplier;
+              const pulse = Math.max(0, Math.min(0.45, (-f[1]) * 1.4));
+              floorDisc.scale.setScalar(1.0 - pulse * 0.14);
+              floorDisc.material.opacity = 1.0 - pulse * 0.25;
+              }
             } else if (activeMode === "blender" && blenderMixer) {
               blenderMixer.update(dt * spinMultiplier);
             } else {
@@ -3928,7 +4382,7 @@
 
           renderer.render(scene, camera);
 
-          // Pin "-100 KAZAKH" dead-center right above Sahur's 3D head on every frame & screen size
+          // Pin "-256 QUESTION BANKS" dead-center right above Sahur's 3D head on every frame & screen size
           const ohLabel = document.getElementById("sahurOverheadLabel");
           if (ohLabel && (activeMode === "sahur" || activeMode === "blender")) {
             const headPos = new THREE.Vector3(pivot.position.x, pivot.position.y + 1.62 * pivot.scale.y, pivot.position.z);
@@ -3944,10 +4398,80 @@
       })();
 
       // ==========================================
-      // 4. INTERACTIVE GEOSHIFT TELEMETRY SIMULATOR
+      // 4. INTERACTIVE MATRIXLAB EXAMPLE SWITCHER
       // ==========================================
+      (function initMatrixShowcase() {
+        const card = document.getElementById("matrixExampleCard");
+        const tabs = Array.from(document.querySelectorAll(".matrix-tab-btn"));
+        if (!card || !tabs.length) return;
+
+        const examples = {
+          det: `
+            <div class="matrix-eq-row">
+              <span style="color: var(--accent-text);">A =</span>
+              <span class="mtx-bracket" style="--cols: 2;">
+                <span>2</span><span>3</span>
+                <span>1</span><span>5</span>
+              </span>
+              <span style="color: var(--text-muted);">→</span>
+              <span class="mtx-result">det(A) = 7</span>
+            </div>
+            <div class="mtx-steps">
+              <div><span class="mtx-step-num">01</span>Use <code>det([[a, b], [c, d]]) = a·d − b·c</code></div>
+              <div><span class="mtx-step-num">02</span>Multiply diagonals: <code>2·5 = 10</code>, <code>3·1 = 3</code></div>
+              <div><span class="mtx-step-num">03</span>Subtract: <span class="mtx-result">10 − 3 = 7 ≠ 0</span> (invertible!)</div>
+            </div>`,
+          inv: `
+            <div class="matrix-eq-row">
+              <span style="color: var(--accent-text);">A⁻¹ =</span>
+              <span style="color: var(--text-muted);">1/7 ·</span>
+              <span class="mtx-bracket" style="--cols: 2;">
+                <span>5</span><span>−3</span>
+                <span>−1</span><span>2</span>
+              </span>
+              <span style="color: var(--text-muted);">=</span>
+              <span class="mtx-bracket" style="--cols: 2; color: #5ce1f2;">
+                <span>5/7</span><span>−3/7</span>
+                <span>−1/7</span><span>2/7</span>
+              </span>
+            </div>
+            <div class="mtx-steps">
+              <div><span class="mtx-step-num">01</span>Swap main diagonal: <code>2 ↔ 5</code></div>
+              <div><span class="mtx-step-num">02</span>Negate off-diagonal: <code>3 → −3</code>, <code>1 → −1</code></div>
+              <div><span class="mtx-step-num">03</span>Divide by exact det(A): <span class="mtx-result">exact fractions, zero float drift</span></div>
+            </div>`,
+          rref: `
+            <div class="matrix-eq-row">
+              <span class="mtx-bracket" style="--cols: 3;">
+                <span>2</span><span>3</span><span>8</span>
+                <span>1</span><span>5</span><span>11</span>
+              </span>
+              <span style="color: var(--text-muted);">~</span>
+              <span class="mtx-bracket" style="--cols: 3; color: #5ce1f2;">
+                <span>1</span><span>0</span><span>1</span>
+                <span>0</span><span>1</span><span>2</span>
+              </span>
+            </div>
+            <div class="mtx-steps">
+              <div><span class="mtx-step-num">01</span>Swap <code>R1 ↔ R2</code> for clean pivot <code>1</code></div>
+              <div><span class="mtx-step-num">02</span>Eliminate: <code>R2 ← R2 − 2R1 = [0, −7, −14]</code></div>
+              <div><span class="mtx-step-num">03</span>Normalize &amp; back-sub: <span class="mtx-result">x = 1, y = 2</span></div>
+            </div>`
+        };
+
+        tabs.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            tabs.forEach((b) => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
+            card.innerHTML = examples[btn.dataset.mtx] || examples.det;
+          });
+        });
+      })();
+
+      // Legacy GeoShift simulator kept safe if absent
       (function initGeoSim() {
         const viewport = document.getElementById("simViewport");
+        if (!viewport) return;
         const crossX = document.getElementById("simCrossX");
         const crossY = document.getElementById("simCrossY");
         const pin = document.getElementById("simPin");
@@ -4396,19 +4920,138 @@
         });
 
       // ==========================================
-      // 9. INTERACTIVE NODE CONSOLE (History + Tab Complete)
+      // 9. INTERACTIVE NODE CONSOLE (History + LocalStorage + Controls + Easter Eggs)
       // ==========================================
+      const consoleShell = document.getElementById("consoleShell");
+      const consoleMeta = document.getElementById("consoleMeta");
       const termScreen = document.getElementById("termScreen");
       const termInput = document.getElementById("termInput");
-      const cmdHistory = [];
-      let historyCursor = -1;
-      const validCommands = ["help", "matrix", "geoshift", "notes", "projects", "stack", "whoami", "contact", "wechat", "open matrix", "open geoshift", "open notes", "open github", "open projects", "clear"];
+      const HISTORY_KEY = "olzhas_console_history_v1";
+      const cmdHistory = (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+          return Array.isArray(saved) ? saved.slice(-50) : [];
+        } catch {
+          return [];
+        }
+      })();
+      let historyCursor = cmdHistory.length;
+      const validCommands = [
+        "help", "matrix", "geoshift", "notes", "projects", "ls", "stack", "whoami",
+        "contact", "wechat", "sahur", "sketchfab", "blender", "torus", "lorenz",
+        "play", "pause", "stop", "mute", "vol", "rampage", "-256 question banks", "tung",
+        "neofetch", "matrix-rain", "history", "2001", "collectible", "sudo",
+        "open matrix", "open geoshift", "open notes", "open github", "open projects",
+        "open 2001", "open collectible", "clear"
+      ];
+
+      function updateConsoleMeta() {
+        if (consoleMeta) {
+          consoleMeta.textContent = `history: ${cmdHistory.length} · ↑↓ · Tab`;
+        }
+      }
+      updateConsoleMeta();
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(cmdHistory.slice(-50)));
+        } catch {}
+        updateConsoleMeta();
+      }
+
+      function switchTopoFromConsole(mode) {
+        const btn = document.querySelector(`.hud-topo-btn[data-topo="${mode}"]`);
+        if (btn) {
+          btn.click();
+          return true;
+        }
+        window.__hero3DControl?.setTopology(mode);
+        return false;
+      }
+
+      function getCurrentTopo() {
+        const active = document.querySelector(".hud-topo-btn.is-active");
+        return active ? active.dataset.topo : "sahur";
+      }
+
+      function appendConsoleEntry(rawCmd, lines, { instant = false, rawHtml = false } = {}) {
+        const entry = document.createElement("div");
+        entry.className = "console-entry";
+        const echo = document.createElement("div");
+        echo.className = "console-cmd-echo";
+        echo.innerHTML = `<span class="console-prompt-prefix">olzhas@hitsz:~$</span>${escapeHtml(rawCmd)}`;
+        entry.appendChild(echo);
+
+        const body = document.createElement("div");
+        entry.appendChild(body);
+        termScreen.appendChild(entry);
+
+        if (rawHtml) {
+          body.innerHTML = lines;
+          termScreen.scrollTop = termScreen.scrollHeight;
+          return body;
+        }
+
+        const arr = Array.isArray(lines) ? lines : String(lines).split("<br/>");
+        if (instant || arr.length <= 1) {
+          body.innerHTML = arr.join("<br/>");
+          termScreen.scrollTop = termScreen.scrollHeight;
+          return body;
+        }
+
+        let i = 0;
+        const step = () => {
+          if (i >= arr.length) return;
+          const lineEl = document.createElement("div");
+          lineEl.innerHTML = arr[i++];
+          body.appendChild(lineEl);
+          termScreen.scrollTop = termScreen.scrollHeight;
+          if (i < arr.length) setTimeout(step, 26);
+        };
+        step();
+        return body;
+      }
+
+      function runMatrixRain(rawCmd) {
+        const entry = document.createElement("div");
+        entry.className = "console-entry";
+        entry.innerHTML = `<div class="console-cmd-echo"><span class="console-prompt-prefix">olzhas@hitsz:~$</span>${escapeHtml(rawCmd)}</div>`;
+        const pre = document.createElement("pre");
+        pre.className = "console-rain";
+        entry.appendChild(pre);
+        termScreen.appendChild(entry);
+        const chars = "01アイウエオカキクケコTUNGSAHUR$#@%&*";
+        const cols = 48;
+        const rows = 8;
+        const drops = Array.from({ length: cols }, () => Math.floor(Math.random() * rows));
+        let ticks = 0;
+        const timer = setInterval(() => {
+          const grid = Array.from({ length: rows }, () => Array(cols).fill(" "));
+          for (let c = 0; c < cols; c++) {
+            const r = drops[c];
+            if (r >= 0 && r < rows) grid[r][c] = chars[Math.floor(Math.random() * chars.length)];
+            if (r - 1 >= 0 && r - 1 < rows) grid[r - 1][c] = chars[Math.floor(Math.random() * chars.length)];
+            drops[c] = (r + 1) % (rows + 3);
+          }
+          pre.textContent = grid.map((line) => line.join("")).join("\n");
+          termScreen.scrollTop = termScreen.scrollHeight;
+          ticks++;
+          if (ticks >= 28) {
+            clearInterval(timer);
+            pre.textContent += "\n[wake up, Neo... Sahur is dancing.]";
+            termScreen.scrollTop = termScreen.scrollHeight;
+          }
+        }, 70);
+      }
 
       function runCommand(raw) {
         const clean = raw.trim();
         if (!clean) return;
         const cmd = clean.toLowerCase();
-        cmdHistory.push(clean);
+        if (cmdHistory[cmdHistory.length - 1] !== clean) {
+          cmdHistory.push(clean);
+          saveHistory();
+        }
         historyCursor = cmdHistory.length;
 
         if (cmd === "clear") {
@@ -4416,74 +5059,187 @@
           return;
         }
 
-        let out = "";
+        if (cmd === "matrix-rain" || cmd === "rain") {
+          runMatrixRain(clean);
+          return;
+        }
+
+        if (cmd.startsWith("vol ") || cmd.startsWith("volume ")) {
+          const num = parseInt(cmd.split(/\s+/)[1], 10);
+          if (Number.isNaN(num) || num < 0 || num > 100) {
+            appendConsoleEntry(clean, `Usage: <span style="color:var(--accent-text);">vol 0-100</span> (e.g. vol 50)`);
+          } else {
+            window.__audioControl?.setVolume(num / 100);
+            appendConsoleEntry(clean, `Audio volume set to <span style="color:var(--accent-text);">${num}%</span>.`);
+          }
+          return;
+        }
+
+        if (cmd.startsWith("mode ")) {
+          const target = cmd.split(/\s+/)[1];
+          if (["sahur", "sketchfab", "blender", "torus", "lorenz"].includes(target)) {
+            switchTopoFromConsole(target);
+            appendConsoleEntry(clean, `3D hero mode switched to <span style="color:var(--accent-text);">${escapeHtml(target)}</span>. Scrolling to hero...`);
+            return;
+          }
+        }
+
+        if (cmd.startsWith("sudo")) {
+          appendConsoleEntry(clean, [
+            `<span class="console-rampage">[sudo] permission denied.</span>`,
+            `User is not in the sudoers file. This incident will be reported to <span style="color:#ff6b6b;">Tung Tung Tung Sahur</span>.`,
+            `Penalty: <span class="console-rampage">-256 QUESTION BANKS</span>`
+          ]);
+          return;
+        }
+
+        let out = null;
         if (cmd === "help") {
           out = [
-            `<span style="color:var(--accent-text);">matrix</span>         — launch MatrixLab exact-rational workbench (olzhas.app/matrix)`,
-            `<span style="color:var(--accent-text);">geoshift</span>       — GeoShift v1.0.0 product page &amp; verified binaries`,
+            `<span style="color:var(--accent-text);">--- Navigation &amp; Portfolio ---</span>`,
+            `<span style="color:var(--accent-text);">matrix</span>         — MatrixLab exact-rational workbench`,
+            `<span style="color:var(--accent-text);">geoshift</span>       — GeoShift v1.0.0 product page &amp; binaries`,
             `<span style="color:var(--accent-text);">notes</span>          — engineering write-ups &amp; protocol notes`,
-            `<span style="color:var(--accent-text);">projects</span>       — list synced repositories (${allProjects.length} indexed)`,
-            `<span style="color:var(--accent-text);">stack</span>          — languages, POSIX systems &amp; AI runtime stack`,
-            `<span style="color:var(--accent-text);">whoami</span>         — academic affiliation &amp; research focus`,
-            `<span style="color:var(--accent-text);">contact</span>        — email, Telegram, WeChat, Discord &amp; GitHub`,
-            `<span style="color:var(--accent-text);">open projects</span>  — open the sliding Projects Hub drawer`,
-            `<span style="color:var(--accent-text);">clear</span>          — clear terminal buffer`
-          ].join("<br/>");
+            `<span style="color:var(--accent-text);">projects / ls</span>  — list synced repositories (${allProjects.length} indexed)`,
+            `<span style="color:var(--accent-text);">stack</span>          — languages, POSIX systems &amp; AI stack`,
+            `<span style="color:var(--accent-text);">whoami</span>         — academic affiliation &amp; focus`,
+            `<span style="color:var(--accent-text);">contact / qr</span>   — direct contacts &amp; WeChat QR`,
+            `<span style="color:var(--accent-text);">open &lt;target&gt;</span>  — matrix, geoshift, notes, projects, github`,
+            `<span style="color:var(--accent-text);">--- 3D Scene, Audio &amp; Versions ---</span>`,
+            `<span style="color:var(--accent-text);">sahur | sketchfab | blender | torus | lorenz</span> — switch 3D hero`,
+            `<span style="color:var(--accent-text);">play | pause | vol &lt;0-100&gt;</span> — control rampage-song.mp3`,
+            `<span style="color:var(--accent-text);">2001 | collectible</span> — open retro 2001 or studio collectible copy`,
+            `<span style="color:var(--accent-text);">--- Extras ---</span>`,
+            `<span style="color:var(--accent-text);">neofetch | rampage | tung | matrix-rain | history | clear</span>`
+          ];
         } else if (cmd === "matrix" || cmd === "matrixlab") {
-          out = `MatrixLab — Exact BigInt rational (p/q) linear algebra workbench with 7 instruments, Exam Mode &amp; personal browser memory.<br/>` +
-                `Launch: <a href="matrix/index.html" style="color:var(--accent-text);text-decoration:underline;">olzhas.app/matrix/ →</a>`;
+          out = [
+            `MatrixLab — Exact BigInt rational (p/q) linear algebra workbench with 7 instruments, Exam Mode &amp; personal browser memory.`,
+            `Launch: <a href="matrix/index.html" style="color:var(--accent-text);text-decoration:underline;">matrix/index.html →</a>`
+          ];
         } else if (cmd === "open matrix" || cmd === "open matrixlab") {
-          out = "Navigating to /matrix/...";
-          window.location.href = "/matrix/";
+          out = "Navigating to matrix/index.html...";
+          setTimeout(() => { window.location.href = "matrix/index.html"; }, 180);
         } else if (cmd === "geoshift") {
-          out = `GeoShift v1.0.0 — Native Rust + Tauri v2 iOS GPS simulation controller over Apple DVT/usbmuxd.<br/>` +
-                `Product page: <a href="geoshift/index.html" style="color:var(--accent-text);text-decoration:underline;">olzhas.app/geoshift/ →</a><br/>` +
-                `Write-up    : <a href="notes/ios-gps-usbmuxd.html" style="color:var(--accent-text);text-decoration:underline;">Simulating iOS GPS over usbmuxd →</a>`;
+          out = [
+            `GeoShift v1.0.0 — Native Rust + Tauri v2 iOS GPS simulation controller over Apple DVT/usbmuxd.`,
+            `Product page: <a href="geoshift/index.html" style="color:var(--accent-text);text-decoration:underline;">geoshift/index.html →</a>`,
+            `Write-up    : <a href="notes/ios-gps-usbmuxd.html" style="color:var(--accent-text);text-decoration:underline;">Simulating iOS GPS over usbmuxd →</a>`
+          ];
         } else if (cmd === "notes") {
           out = `• <a href="notes/ios-gps-usbmuxd.html" style="color:var(--accent-text);text-decoration:underline;">Simulating iOS GPS telemetry over usbmuxd without jailbreak</a> <span style="color:var(--text-muted);">[Nov 2026 · 5 min]</span>`;
         } else if (cmd === "projects" || cmd === "ls") {
-          out = allProjects
-            .map((p) => `• <a href="${p.url}" target="_blank" rel="noopener" style="color:var(--text-primary);text-decoration:underline;">${escapeHtml(p.name)}</a> <span style="color:var(--text-muted);">[${escapeHtml(p.language)}]</span> — ${escapeHtml(p.description)}`)
-            .join("<br/>");
+          out = allProjects.map((p) =>
+            `• <a href="${p.url}" target="_blank" rel="noopener" style="color:var(--text-primary);text-decoration:underline;">${escapeHtml(p.name)}</a> <span style="color:var(--text-muted);">[${escapeHtml(p.language)}]</span> — ${escapeHtml(p.description)}`
+          );
         } else if (cmd === "stack" || cmd === "skills") {
-          out = `Systems   : C (C11), C++20, Rust, Tauri v2, Linux / POSIX<br/>` +
-                `Hardware  : Apple usbmuxd / DVT location services, cross-platform builds<br/>` +
-                `AI &amp; Web  : Python multi-agent loops, tool dispatch, context governors, Three.js`;
+          out = [
+            `Systems   : C (C11), C++20, Rust, Tauri v2, Linux / POSIX`,
+            `Hardware  : Apple usbmuxd / DVT location services, cross-platform builds`,
+            `AI &amp; Web  : Python multi-agent loops, tool dispatch, context governors, Three.js`
+          ];
         } else if (cmd === "whoami" || cmd === "about") {
-          out = `Olzhas Huseynzade · Computer Science &amp; Technology @ Harbin Institute of Technology, Shenzhen (HITSZ)<br/>` +
-                `Focus: Systems architecture, hardware developer instrumentation, and autonomous AI.`;
+          out = [
+            `Olzhas Huseynzade · Computer Science &amp; Technology @ Harbin Institute of Technology, Shenzhen (HITSZ)`,
+            `Focus: Systems architecture, hardware developer instrumentation, and autonomous AI.`
+          ];
         } else if (cmd === "contact") {
-          out = `Email    : <a href="mailto:oljas@huseynzade.com" style="color:var(--accent-text);text-decoration:underline;">oljas@huseynzade.com</a><br/>` +
-                `Gmail    : <a href="mailto:oljas.huseynzadeh@gmail.com" style="color:var(--accent-text);text-decoration:underline;">oljas.huseynzadeh@gmail.com</a><br/>` +
-                `HITSZ    : <a href="mailto:2026330181@stu.hit.edu.cn" style="color:var(--accent-text);text-decoration:underline;">2026330181@stu.hit.edu.cn</a><br/>` +
-                `Telegram : <a href="https://t.me/trivialdoor" target="_blank" rel="noopener" style="color:var(--accent-text);text-decoration:underline;">@trivialdoor ↗</a><br/>` +
-                `WeChat   : <span style="color:var(--text-primary);">shushpaaaa</span><br/>` +
-                `Discord  : <span style="color:var(--text-primary);">shushpaa</span><br/>` +
-                `GitHub   : <a href="https://github.com/shushpaaaa" target="_blank" rel="noopener" style="color:var(--accent-text);text-decoration:underline;">github.com/shushpaaaa ↗</a>`;
+          out = [
+            `Email    : <a href="mailto:oljas@huseynzade.com" style="color:var(--accent-text);text-decoration:underline;">oljas@huseynzade.com</a>`,
+            `Gmail    : <a href="mailto:oljas.huseynzadeh@gmail.com" style="color:var(--accent-text);text-decoration:underline;">oljas.huseynzadeh@gmail.com</a>`,
+            `HITSZ    : <a href="mailto:2026330181@stu.hit.edu.cn" style="color:var(--accent-text);text-decoration:underline;">2026330181@stu.hit.edu.cn</a>`,
+            `Telegram : <a href="https://t.me/trivialdoor" target="_blank" rel="noopener" style="color:var(--accent-text);text-decoration:underline;">@trivialdoor ↗</a>`,
+            `WeChat   : <span style="color:var(--text-primary);">shushpaaaa</span>`,
+            `Discord  : <span style="color:var(--text-primary);">shushpaa</span>`,
+            `GitHub   : <a href="https://github.com/shushpaaaa" target="_blank" rel="noopener" style="color:var(--accent-text);text-decoration:underline;">github.com/shushpaaaa ↗</a>`
+          ];
         } else if (cmd === "wechat" || cmd === "qr") {
           out = "Opening scannable WeChat QR card (ID: shushpaaaa)...";
           openQrModal();
         } else if (cmd === "open geoshift") {
-          out = "Navigating to /geoshift/...";
-          window.location.href = "/geoshift/";
+          out = "Navigating to geoshift/index.html...";
+          setTimeout(() => { window.location.href = "geoshift/index.html"; }, 180);
         } else if (cmd === "open notes") {
-          out = "Navigating to /notes/...";
-          window.location.href = "/notes/";
+          out = "Navigating to notes/index.html...";
+          setTimeout(() => { window.location.href = "notes/index.html"; }, 180);
         } else if (cmd === "open projects" || cmd === "open drawer") {
           out = "Opening Projects Hub drawer...";
           openDrawer();
         } else if (cmd === "open github") {
           out = "Opening github.com/shushpaaaa...";
           window.open("https://github.com/shushpaaaa", "_blank", "noopener");
+        } else if (["sahur", "sketchfab", "blender", "torus", "lorenz"].includes(cmd)) {
+          switchTopoFromConsole(cmd);
+          out = `3D hero mode switched to <span style="color:var(--accent-text);">${cmd}</span>. Scrolling up...`;
+        } else if (cmd === "play" || cmd === "resume") {
+          window.__audioControl?.play();
+          out = `Playing <span style="color:var(--accent-text);">assets/rampage-song.mp3</span> (volume ${Math.round((window.__audioControl?.getVolume?.() ?? 0.65) * 100)}%).`;
+        } else if (cmd === "pause" || cmd === "stop" || cmd === "mute") {
+          window.__audioControl?.pause();
+          out = `Audio paused.`;
+        } else if (cmd === "2001" || cmd === "open 2001" || cmd === "retro") {
+          out = `Loading 2001 Runet edition (<a href="index-2001.html" style="color:var(--accent-text);text-decoration:underline;">index-2001.html</a>)...`;
+          setTimeout(() => { window.location.href = "index-2001.html"; }, 260);
+        } else if (cmd === "collectible" || cmd === "open collectible" || cmd === "studio") {
+          out = `Loading Studio Collectible edition (<a href="index-collectible.html" style="color:var(--accent-text);text-decoration:underline;">index-collectible.html</a>)...`;
+          setTimeout(() => { window.location.href = "index-collectible.html"; }, 260);
+        } else if (cmd === "rampage" || cmd === "-256 question banks" || cmd === "-256") {
+          switchTopoFromConsole("sahur");
+          window.__audioControl?.play();
+          const label = document.getElementById("sahurOverheadLabel");
+          if (label) {
+            label.style.transform = label.style.transform + " scale(1.22)";
+            setTimeout(() => { label.style.transition = ""; }, 400);
+          }
+          out = [
+            `<span class="console-rampage">⚠ RAMPAGE ACTIVATED · -256 QUESTION BANKS ⚠</span>`,
+            `Mode: Sahur · Track: rampage-song.mp3 · Status: <span class="console-rampage">LOW HONOR</span>`
+          ];
+        } else if (cmd === "tung") {
+          const ascii = [
+            "    ___________",
+            "   |  (o) (o)  |   TUNG!",
+            "   |    (_)    |   TUNG!",
+            "   |   \\___/   |   TUNG!",
+            "   |___________|   SAHUR!!",
+            "    /|       |\\",
+            "   / |       | \\",
+            "     |       |",
+            "    _|       |_"
+          ].join("\n");
+          appendConsoleEntry(clean, `<pre class="console-ascii">${ascii}</pre>`, { rawHtml: true });
+          return;
+        } else if (cmd === "neofetch") {
+          const isAudio = window.__audioControl?.isPlaying?.() ? "playing" : "paused";
+          const res = `${window.innerWidth}x${window.innerHeight}`;
+          const info = [
+            `  ▄▄▄▄▄▄▄    olzhas@hitsz-node-01`,
+            ` ██░░░░░██   --------------------`,
+            ` ██ ◉ ◉ ██   OS: Browser / ${escapeHtml(navigator.platform || "Web")}`,
+            ` ██  ◡  ██   Hero 3D: ${escapeHtml(getCurrentTopo())} (Three.js r128)`,
+            ` ██░░░░░██   Audio: rampage-song.mp3 (${isAudio})`,
+            `  ▀█▀▀▀█▀    Resolution: ${res}`,
+            `   █   █     Repos: ${allProjects.length} synced`,
+            `  ▄█   █▄    Versions: Modern · 2001 · Collectible`
+          ].join("\n");
+          appendConsoleEntry(clean, `<pre class="console-ascii">${info}</pre>`, { rawHtml: true });
+          return;
+        } else if (cmd === "history") {
+          const recent = cmdHistory.slice(-15);
+          out = recent.map((c, idx) => `<span style="color:var(--text-muted);">${String(idx + 1).padStart(2, " ")}</span>  ${escapeHtml(c)}`);
         } else {
           out = `zsh: command not found: ${escapeHtml(clean)}. Type <span style="color:var(--accent-text);">help</span> for available commands.`;
         }
 
-        const entry = document.createElement("div");
-        entry.className = "console-entry";
-        entry.innerHTML = `<div class="console-cmd-echo"><span class="console-prompt-prefix">olzhas@hitsz:~$</span>${escapeHtml(clean)}</div><div>${out}</div>`;
-        termScreen.appendChild(entry);
-        termScreen.scrollTop = termScreen.scrollHeight;
+        appendConsoleEntry(clean, out);
+      }
+
+      if (consoleShell) {
+        consoleShell.addEventListener("click", (e) => {
+          if (e.target.closest("a, button, input")) return;
+          if (window.getSelection && window.getSelection().toString()) return;
+          termInput.focus({ preventScroll: true });
+        });
       }
 
       termInput.addEventListener("keydown", (e) => {
@@ -4510,8 +5266,13 @@
           e.preventDefault();
           const v = termInput.value.trim().toLowerCase();
           if (!v) return;
-          const match = validCommands.find((c) => c.startsWith(v));
-          if (match) termInput.value = match;
+          const matches = validCommands.filter((c) => c.startsWith(v));
+          if (matches.length === 1) {
+            termInput.value = matches[0];
+          } else if (matches.length > 1) {
+            termInput.value = matches[0];
+            appendConsoleEntry(v, `<span style="color:var(--text-muted);">Matches:</span> ${matches.map((m) => `<span style="color:var(--accent-text);">${escapeHtml(m)}</span>`).join("  ")}`, { instant: true });
+          }
         }
       });
 
@@ -4600,6 +5361,32 @@
           }
         });
 
+        // Expose clean audio API for Interactive Node Console
+        window.__audioControl = {
+          play() {
+            wantPlay = true;
+            tryPlay();
+          },
+          pause() {
+            wantPlay = false;
+            cleanupUnlock();
+            bgAudio.pause();
+            audioBtn.classList.remove("is-active");
+            audioBtn.setAttribute("aria-pressed", "false");
+            audioLabel.textContent = "Sound off";
+          },
+          setVolume(v) {
+            const clamped = Math.max(0, Math.min(1, Number(v)));
+            bgAudio.volume = clamped;
+          },
+          getVolume() {
+            return bgAudio.volume;
+          },
+          isPlaying() {
+            return !bgAudio.paused && isPlaying;
+          }
+        };
+
         // Attempt immediate autoplay; if browser blocks, first click anywhere starts it
         tryPlay();
 
@@ -4636,7 +5423,7 @@
           if (!reducedMotion) phase += isPlaying ? 0.1 : 0.02;
 
           ctx.clearRect(0, 0, w, h);
-          ctx.strokeStyle = isPlaying ? "#c4a6ff" : "rgba(155, 163, 180, 0.55)";
+          ctx.strokeStyle = isPlaying ? "#5ce1f2" : "rgba(155, 163, 180, 0.55)";
           ctx.lineWidth = 1.3;
           ctx.beginPath();
           const mid = h / 2;
